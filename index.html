@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SInGGaR Jabar - Sistem Informasi Gender Jawa Barat</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            500: '#f43f5e', // Rose accent
+                            600: '#e11d48',
+                            900: '#881337',
+                        },
+                        darkbg: {
+                            900: '#0b0f19', // Deep dark blue-grey
+                            800: '#111827', // Card dark grey
+                            700: '#1f2937',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts & Lucide Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Alpine.js for interactive state -->
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Animate.css for entrance animations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f43f5e;
+        }
+        /* Glow effect */
+        .glow-card:hover {
+            box-shadow: 0 0 20px rgba(244, 63, 94, 0.15);
+            transform: translateY(-4px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col overflow-x-hidden" x-data="{ isLoading: true, activeTab: 'profile', mobileMenuOpen: false }" x-init="setTimeout(() => isLoading = false, 2500)">
+
+    <!-- INITIAL SCREEN LOADING ANIMATION -->
+    <div x-show="isLoading" 
+         x-transition:leave="transition ease-in duration-500 transform"
+         x-transition:leave-start="opacity-100 scale-100"
+         x-transition:leave-end="opacity-0 scale-95"
+         class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-darkbg-900 text-center">
+        
+        <!-- Animated Geometric background grids -->
+        <div class="absolute inset-0 opacity-10 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+        
+        <!-- Logo/Icon Container with Pulse -->
+        <div class="relative mb-6 animate__animated animate__pulse animate__infinite">
+            <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-brand-600 to-purple-600 flex items-center justify-center shadow-lg shadow-brand-500/20">
+                <i data-lucide="scale" class="w-12 h-12 text-white"></i>
+            </div>
+            <!-- Outer rings -->
+            <div class="absolute -inset-2 rounded-full border border-brand-500/30 animate-ping opacity-75"></div>
+        </div>
+
+        <!-- Text brand -->
+        <h1 class="text-3xl font-extrabold tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-brand-500 via-rose-400 to-purple-500 animate__animated animate__fadeInUp">
+            SInGGaR Jabar
+        </h1>
+        <p class="text-gray-400 mt-2 text-sm max-w-xs mx-auto tracking-widest uppercase animate__animated animate__fadeInUp animate__delay-1s">
+            Sistem Informasi Gender Jawa Barat
+        </p>
+
+        <!-- Loading Bar -->
+        <div class="w-64 bg-darkbg-700 h-1.5 rounded-full mt-8 overflow-hidden relative">
+            <div class="bg-gradient-to-r from-brand-500 to-purple-500 h-full rounded-full absolute top-0 left-0 animate-[loading_2.2s_ease-in-out_infinite]" style="width: 40%"></div>
+        </div>
+        <span class="text-xs text-gray-500 mt-2 tracking-wide">Menghubungkan data pembangunan & kesetaraan...</span>
+    </div>
+
+    <!-- MAIN INTERFACE -->
+    <div x-show="!isLoading" x-cloak class="flex-grow flex flex-col">
+        
+        <!-- NAVIGATION BAR -->
+        <nav class="sticky top-0 z-40 bg-darkbg-900/90 backdrop-blur-md border-b border-darkbg-800 transition duration-300">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <!-- Brand Identity -->
+                    <div class="flex items-center gap-3 cursor-pointer" @click="activeTab = 'profile'">
+                        <div class="p-2 bg-brand-500/10 rounded-lg border border-brand-500/20 text-brand-500">
+                            <i data-lucide="scale" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <span class="text-lg font-bold text-white tracking-tight flex items-center gap-1">
+                                SInGGaR <span class="text-xs px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-500 font-medium">JABAR</span>
+                            </span>
+                            <span class="text-[10px] text-gray-400 block -mt-1 tracking-wide">Portal Ketimpangan Gender Jabar</span>
+                        </div>
+                    </div>
+
+                    <!-- Desktop Navigation Links -->
+                    <div class="hidden md:flex items-center space-x-2">
+                        <button 
+                            @click="activeTab = 'profile'"
+                            :class="activeTab === 'profile' ? 'bg-brand-500/10 text-brand-500 border border-brand-500/30' : 'text-gray-300 hover:bg-darkbg-800 hover:text-white border border-transparent'"
+                            class="px-4 py-2 rounded-lg text-sm font-medium transition duration-300 flex items-center gap-2">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                            Profil Wilayah
+                        </button>
+                        <button 
+                            @click="activeTab = 'dashboard'"
+                            :class="activeTab === 'dashboard' ? 'bg-brand-500/10 text-brand-500 border border-brand-500/30' : 'text-gray-300 hover:bg-darkbg-800 hover:text-white border border-transparent'"
+                            class="px-4 py-2 rounded-lg text-sm font-medium transition duration-300 flex items-center gap-2">
+                            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                            Dashboard Interaktif
+                        </button>
+                    </div>
+
+                    <!-- Right Accessories (Time and Province Logo) -->
+                    <div class="hidden md:flex items-center gap-4">
+                        <div class="text-right">
+                            <span class="text-xs text-gray-400 block font-medium">Provinsi Jawa Barat</span>
+                            <span class="text-[10px] text-emerald-400 flex items-center justify-end gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Data Live Terintegrasi
+                            </span>
+                        </div>
+                        <div class="w-10 h-10 rounded-full border border-darkbg-700 bg-darkbg-800 flex items-center justify-center p-1 overflow-hidden">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/b/b2/Coat_of_arms_of_West_Java.svg" alt="Logo Jawa Barat" class="w-full h-full object-contain">
+                        </div>
+                    </div>
+
+                    <!-- Mobile Menu Button -->
+                    <div class="md:hidden">
+                        <button @click="mobileMenuOpen = !mobileMenuOpen" class="p-2 rounded-md text-gray-400 hover:text-white hover:bg-darkbg-800 focus:outline-none">
+                            <i x-show="!mobileMenuOpen" data-lucide="menu" class="w-6 h-6"></i>
+                            <i x-show="mobileMenuOpen" data-lucide="x" class="w-6 h-6"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div x-show="mobileMenuOpen" @click.away="mobileMenuOpen = false" class="md:hidden px-2 pt-2 pb-4 space-y-1 bg-darkbg-900 border-b border-darkbg-800"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 -translate-y-2"
+                 x-transition:enter-end="opacity-100 translate-y-0">
+                <button 
+                    @click="activeTab = 'profile'; mobileMenuOpen = false"
+                    class="w-full text-left px-4 py-3 rounded-lg text-base font-medium flex items-center gap-3"
+                    :class="activeTab === 'profile' ? 'bg-brand-500/20 text-brand-500' : 'text-gray-300 hover:bg-darkbg-800'">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    Profil Wilayah
+                </button>
+                <button 
+                    @click="activeTab = 'dashboard'; mobileMenuOpen = false"
+                    class="w-full text-left px-4 py-3 rounded-lg text-base font-medium flex items-center gap-3"
+                    :class="activeTab === 'dashboard' ? 'bg-brand-500/20 text-brand-500' : 'text-gray-300 hover:bg-darkbg-800'">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    Dashboard Interaktif
+                </button>
+                <div class="pt-4 border-t border-darkbg-800 flex items-center gap-3 px-4">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b2/Coat_of_arms_of_West_Java.svg" alt="Logo Jawa Barat" class="w-8 h-8 object-contain">
+                    <div>
+                        <span class="text-xs text-gray-300 block font-bold">Pemerintah Provinsi Jawa Barat</span>
+                        <span class="text-[10px] text-gray-500 block">Sistem Pemantauan Gender</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- PAGE CONTENT CONTAINER -->
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+            <!-- ================= HALAMAN 1: PROFILE WILAYAH ================= -->
+            <div x-show="activeTab === 'profile'" 
+                 x-transition:enter="transition ease-out duration-500 transform"
+                 x-transition:enter-start="opacity-0 translate-y-8"
+                 x-transition:enter-end="opacity-100 translate-y-0"
+                 class="space-y-8">
+                
+                <!-- Hero & Pengenalan -->
+                <div class="relative bg-gradient-to-r from-darkbg-800 to-darkbg-900 rounded-2xl border border-darkbg-800 p-6 md:p-10 overflow-hidden shadow-xl">
+                    <div class="absolute top-0 right-0 w-96 h-96 bg-brand-500/10 rounded-full filter blur-[80px] pointer-events-none"></div>
+                    <div class="absolute bottom-0 left-0 w-64 h-64 bg-purple-500/5 rounded-full filter blur-[60px] pointer-events-none"></div>
+
+                    <div class="relative grid md:grid-cols-12 gap-8 items-center">
+                        <div class="md:col-span-8 space-y-4">
+                            <span class="px-3 py-1 text-xs font-semibold tracking-wider text-brand-500 bg-brand-500/10 rounded-full uppercase">
+                                Profil Makro Gender
+                            </span>
+                            <h2 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
+                                Menjembatani Kesenjangan, <br>
+                                <span class="bg-clip-text text-transparent bg-gradient-to-r from-brand-500 to-rose-400">Mewujudkan Kesetaraan</span> di Jawa Barat
+                            </h2>
+                            <p class="text-gray-300 text-sm md:text-base leading-relaxed max-w-2xl">
+                                Jawa Barat, sebagai provinsi dengan jumlah penduduk terbesar di Indonesia, berkomitmen penuh dalam mendorong kesetaraan gender. Pemantauan Indeks Pembangunan Gender (IPG) dan Indeks Pemberdayaan Gender (IDG) sangat krusial dalam merumuskan kebijakan inklusif yang adil bagi seluruh lapisan masyarakat.
+                            </p>
+                            <div class="pt-4 flex flex-wrap gap-3">
+                                <button @click="activeTab = 'dashboard'" class="px-5 py-2.5 bg-brand-500 hover:bg-brand-600 active:scale-95 text-white font-medium rounded-lg text-sm transition duration-300 shadow-lg shadow-brand-500/20 flex items-center gap-2">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                    Eksplorasi Data Dashboard
+                                </button>
+                                <a href="#pilar-pembangunan" class="px-5 py-2.5 bg-darkbg-700 hover:bg-darkbg-600 text-gray-300 font-medium rounded-lg text-sm transition duration-300 border border-darkbg-600 flex items-center gap-2">
+                                    Informasi Wilayah
+                                    <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="md:col-span-4 flex justify-center">
+                            <div class="relative w-48 h-48 md:w-56 md:h-56 bg-brand-500/5 rounded-2xl border border-brand-500/10 flex items-center justify-center p-6 shadow-2xl">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/b/b2/Coat_of_arms_of_West_Java.svg" alt="Jawa Barat" class="w-full h-full object-contain filter drop-shadow-[0_10px_20px_rgba(244,63,94,0.15)] animate-pulse">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Indikator Makro Stats Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <!-- Stat 1 -->
+                    <div class="bg-darkbg-800 border border-darkbg-700/60 p-5 rounded-xl glow-card transition duration-300">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Penduduk Jabar</span>
+                            <span class="p-1.5 bg-blue-500/10 text-blue-400 rounded-lg"><i data-lucide="users" class="w-4 h-4"></i></span>
+                        </div>
+                        <div class="text-2xl font-black text-white">± 49,9 Juta</div>
+                        <p class="text-xs text-gray-500 mt-2">Provinsi dengan kepadatan penduduk tertinggi di Indonesia</p>
+                    </div>
+
+                    <!-- Stat 2 -->
+                    <div class="bg-darkbg-800 border border-darkbg-700/60 p-5 rounded-xl glow-card transition duration-300">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Target IPG</span>
+                            <span class="p-1.5 bg-emerald-500/10 text-emerald-400 rounded-lg"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+                        </div>
+                        <div class="text-2xl font-black text-emerald-400">91.45+</div>
+                        <p class="text-xs text-gray-500 mt-2">Terus meningkat menuju kesetaraan yang ideal</p>
+                    </div>
+
+                    <!-- Stat 3 -->
+                    <div class="bg-darkbg-800 border border-darkbg-700/60 p-5 rounded-xl glow-card transition duration-300">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Kabupaten/Kota</span>
+                            <span class="p-1.5 bg-amber-500/10 text-amber-400 rounded-lg"><i data-lucide="map-pin" class="w-4 h-4"></i></span>
+                        </div>
+                        <div class="text-2xl font-black text-white">27 Daerah</div>
+                        <p class="text-xs text-gray-500 mt-2">Terdiri dari 9 Kota dan 18 Kabupaten terintegrasi</p>
+                    </div>
+
+                    <!-- Stat 4 -->
+                    <div class="bg-darkbg-800 border border-darkbg-700/60 p-5 rounded-xl glow-card transition duration-300">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Indeks Gender</span>
+                            <span class="p-1.5 bg-rose-500/10 text-rose-400 rounded-lg"><i data-lucide="heart" class="w-4 h-4"></i></span>
+                        </div>
+                        <div class="text-2xl font-black text-rose-400">IDG & IPG</div>
+                        <p class="text-xs text-gray-500 mt-2">Indikator utama keterwakilan & pembangunan gender</p>
+                    </div>
+                </div>
+
+                <!-- Detail Profil & Pilar Prioritas Gender -->
+                <div id="pilar-pembangunan" class="grid md:grid-cols-12 gap-8 items-stretch">
+                    <!-- Infografis Gender -->
+                    <div class="md:col-span-5 bg-darkbg-800 border border-darkbg-700 rounded-xl p-6 flex flex-col justify-between shadow-lg">
+                        <div>
+                            <h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+                                <i data-lucide="info" class="w-5 h-5 text-brand-500"></i>
+                                Fokus Pengarusutamaan Gender (PUG)
+                            </h3>
+                            <p class="text-xs text-gray-400 leading-relaxed mb-6">
+                                Pengarusutamaan Gender adalah strategi yang dibangun untuk mengintegrasikan gender menjadi satu dimensi integral dari perencanaan, penyusunan, pelaksanaan, pemantauan, dan evaluasi atas kebijakan pembangunan di Jawa Barat.
+                            </p>
+                        </div>
+
+                        <!-- Mini charts/indicators visually created -->
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-gray-300">Partisipasi Kerja Perempuan</span>
+                                    <span class="text-brand-500">Meningkat</span>
+                                </div>
+                                <div class="w-full bg-darkbg-700 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-brand-500 to-rose-400 h-full rounded-full" style="width: 58%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-gray-300">Keterwakilan Perempuan di Parlemen</span>
+                                    <span class="text-purple-400">Perlu Akselerasi</span>
+                                </div>
+                                <div class="w-full bg-darkbg-700 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-purple-500 to-rose-400 h-full rounded-full" style="width: 42%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-gray-300">Akses Pendidikan Setara</span>
+                                    <span class="text-emerald-400">Sangat Baik</span>
+                                </div>
+                                <div class="w-full bg-darkbg-700 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full" style="width: 92%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-darkbg-700 text-center">
+                            <span class="text-[11px] text-gray-500 italic block">Sumber: Badan Pusat Statistik (BPS) Provinsi Jawa Barat</span>
+                        </div>
+                    </div>
+
+                    <!-- 3 Pilar Utama -->
+                    <div class="md:col-span-7 space-y-4 flex flex-col justify-between">
+                        <div class="bg-darkbg-800/80 border border-darkbg-700/60 p-5 rounded-xl hover:bg-darkbg-800 transition duration-300 flex gap-4 items-start">
+                            <div class="p-3 bg-brand-500/10 text-brand-500 rounded-xl">
+                                <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-1">Pilar 1: Pendidikan Inklusif</h4>
+                                <p class="text-xs text-gray-400 leading-relaxed">
+                                    Mengurangi kesenjangan Rata-rata Lama Sekolah (RLS) dan Harapan Lama Sekolah (HLS) antara laki-laki dan perempuan di seluruh wilayah pedesaan dan perkotaan Jawa Barat.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-darkbg-800/80 border border-darkbg-700/60 p-5 rounded-xl hover:bg-darkbg-800 transition duration-300 flex gap-4 items-start">
+                            <div class="p-3 bg-purple-500/10 text-purple-400 rounded-xl">
+                                <i data-lucide="briefcase" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-1">Pilar 2: Pemberdayaan Ekonomi</h4>
+                                <p class="text-xs text-gray-400 leading-relaxed">
+                                    Mendorong Tingkat Partisipasi Angkatan Kerja (TPAK) perempuan melalui program UMKM juara dan akses permodalan khusus perempuan kepala keluarga (PEKKA).
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-darkbg-800/80 border border-darkbg-700/60 p-5 rounded-xl hover:bg-darkbg-800 transition duration-300 flex gap-4 items-start">
+                            <div class="p-3 bg-blue-500/10 text-blue-400 rounded-xl">
+                                <i data-lucide="landmark" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-1">Pilar 3: Pengambilan Keputusan</h4>
+                                <p class="text-xs text-gray-400 leading-relaxed">
+                                    Mendorong kebijakan kuota minimum 30% keterwakilan perempuan di ranah legislatif, birokrasi, dan kepemimpinan lembaga-lembaga strategis daerah.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Call to action card -->
+                <div class="bg-gradient-to-r from-brand-900/40 via-darkbg-800 to-darkbg-800 rounded-xl border border-brand-500/20 p-6 flex flex-col md:flex-row justify-between items-center gap-6">
+                    <div class="text-center md:text-left">
+                        <h4 class="text-base font-bold text-white mb-1 flex items-center justify-center md:justify-start gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-brand-500 animate-ping"></span>
+                            Akses Visualisasi Data Interaktif Lengkap
+                        </h4>
+                        <p class="text-xs text-gray-400 max-w-xl">
+                            Kami telah mengintegrasikan data dinas terkait ke dalam satu platform dashboard dinamis. Klik tombol di samping untuk masuk ke halaman visualisasi peta dan grafik ketimpangan gender.
+                        </p>
+                    </div>
+                    <button @click="activeTab = 'dashboard'" class="whitespace-nowrap px-6 py-3 bg-gradient-to-r from-brand-600 to-rose-500 hover:from-brand-500 hover:to-rose-400 text-white rounded-lg text-sm font-bold shadow-lg transition duration-300 flex items-center gap-2 group">
+                        Buka Dashboard
+                        <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+
+            </div>
+
+
+            <!-- ================= HALAMAN 2: DASHBOARD GOOGLE LOOKER STUDIO ================= -->
+            <div x-show="activeTab === 'dashboard'" 
+                 x-transition:enter="transition ease-out duration-500 transform"
+                 x-transition:enter-start="opacity-0 translate-y-8"
+                 x-transition:enter-end="opacity-100 translate-y-0"
+                 class="space-y-6">
+
+                <!-- Header Info Page -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-darkbg-800 p-4 rounded-xl border border-darkbg-700">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-brand-500/10 rounded-lg text-brand-500">
+                            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                Dashboard Analisis Ketimpangan Gender
+                            </h2>
+                            <p class="text-xs text-gray-400">Sumber: Google Looker Studio Resmi Jawa Barat (SInGGaR)</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <!-- Fitur reset info/reload dashboard -->
+                        <span class="px-3 py-1.5 bg-brand-500/10 text-brand-500 rounded-full text-[10px] font-bold tracking-wider uppercase flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse"></span>
+                            Looker Studio Embed
+                        </span>
+                        <span class="px-3 py-1.5 bg-darkbg-700 text-gray-300 rounded-full text-[10px] font-bold uppercase flex items-center gap-1">
+                            <i data-lucide="eye" class="w-3 h-3"></i>
+                            Responsive View
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Embedded Iframe Wrapper with responsive container -->
+                <div class="relative bg-darkbg-800 border border-darkbg-700 rounded-xl overflow-hidden shadow-2xl p-2 md:p-4">
+                    <div class="absolute top-4 left-4 z-10 flex items-center gap-2 pointer-events-none">
+                        <!-- Tiny active dot tracker -->
+                        <span class="flex h-3 w-3 relative">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                        </span>
+                        <span class="text-[10px] bg-darkbg-900/80 px-2 py-0.5 rounded text-gray-300 border border-darkbg-700/60 backdrop-blur-sm">Sesi Aktif Terkoneksi</span>
+                    </div>
+
+                    <!-- Outer Box Styling for Looking Studio Iframe -->
+                    <div class="w-full flex justify-center bg-darkbg-900 rounded-lg border border-darkbg-700 overflow-hidden relative" style="min-height: 750px;">
+                        
+                        <!-- Mini loading overlay khusus iframe -->
+                        <div id="iframe-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-darkbg-900 z-0">
+                            <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-brand-500"></div>
+                            <span class="text-xs text-gray-400 mt-4">Memuat Dashboard Interaktif...</span>
+                        </div>
+
+                        <!-- Iframe Embed -->
+                        <iframe 
+                            width="100%" 
+                            height="750" 
+                            src="https://datastudio.google.com/embed/reporting/1e677765-8f9f-4cc9-a8b3-28fc26c756a9/page/Hk0zF" 
+                            frameborder="0" 
+                            style="border:0; width: 100%; max-width: 900px; min-height: 750px; z-index: 10;" 
+                            allowfullscreen 
+                            onload="document.getElementById('iframe-loader').style.display='none'"
+                            sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox">
+                        </iframe>
+                    </div>
+
+                    <!-- User Guide Notes -->
+                    <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3 pt-4 border-t border-darkbg-700 text-xs text-gray-400">
+                        <div class="flex items-start gap-2">
+                            <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-brand-500 shrink-0"></i>
+                            <span>Gunakan filter wilayah kabupaten/kota di dalam dashboard untuk spesifikasi pencarian area.</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <i data-lucide="maximize" class="w-4 h-4 text-brand-500 shrink-0"></i>
+                            <span>Klik tombol full-screen pada bagian pojok kanan bawah Looker Studio untuk area kerja yang lebih luas.</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <i data-lucide="refresh-cw" class="w-4 h-4 text-brand-500 shrink-0"></i>
+                            <span>Jika visualisasi gagal dimuat, silakan klik ulang menu <b>Dashboard Interaktif</b> di bar navigasi atas.</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="bg-darkbg-900 border-t border-darkbg-800 mt-12 py-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-brand-500/10 rounded-lg text-brand-500">
+                            <i data-lucide="scale" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="text-sm font-bold text-white tracking-wide block">SInGGaR Jawa Barat</span>
+                            <span class="text-xs text-gray-500">Sistem Informasi Pengawasan Gender Real-time &copy; 2026</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 text-xs text-gray-400">
+                        <a href="https://jabarprov.go.id" target="_blank" class="hover:text-brand-500 transition">Pemerintah Provinsi Jabar</a>
+                        <span>&bull;</span>
+                        <a href="https://bps.go.id" target="_blank" class="hover:text-brand-500 transition">Data BPS</a>
+                        <span>&bull;</span>
+                        <a href="#" class="hover:text-brand-500 transition">Kebijakan Privasi</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- SCRIPT FOR LIFECYCLE & ICONS -->
+    <script>
+        // Init Lucide Icons
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+        });
+    </script>
+
+    <!-- Tailwind keyframes for the preloader bar -->
+    <style>
+        @keyframes loading {
+            0% { left: -40%; }
+            50% { left: 40%; }
+            100% { left: 100%; }
+        }
+        [x-cloak] { display: none !important; }
+    </style>
+</body>
+</html>
